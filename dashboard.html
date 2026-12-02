@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div><span class="eyebrow">YOUR CAMPUS, ORGANIZED</span><h1 class="display-title mt-1">Hey, {{ current_user.name.split()[0] }} <span class="wave">✦</span></h1><p class="text-muted mb-0">A clear view of what matters this week.</p></div>
+  <a href="{{ url_for('main.profile') }}" class="btn btn-light border"><i class="bi bi-sliders me-1"></i> Manage courses</a>
+</div>
+
+{% if deadlines_48 %}
+<section class="alert alert-reminder d-flex flex-column flex-md-row align-items-md-center gap-3 mb-4">
+  <div class="reminder-icon"><i class="bi bi-alarm-fill"></i></div>
+  <div class="flex-grow-1"><div class="fw-bold fs-5">Upcoming in 48 hours</div><div class="small opacity-75">You have {{ deadlines_48|length }} deadline{{ '' if deadlines_48|length == 1 else 's' }} coming up. A little preparation goes a long way.</div>
+    <div class="d-flex flex-wrap gap-2 mt-2">{% for item in deadlines_48 %}<span class="reminder-pill"><strong>{{ item.title }}</strong> · {{ item.due_datetime.strftime('%a, %d %b · %I:%M %p') }}</span>{% endfor %}</div>
+  </div>
+  <a href="{{ url_for('deadlines.index') }}" class="btn btn-light btn-sm flex-shrink-0">View calendar <i class="bi bi-arrow-up-right ms-1"></i></a>
+</section>
+{% else %}
+<section class="calm-banner mb-4"><div class="d-flex align-items-center gap-3"><div class="calm-icon"><i class="bi bi-check2-circle"></i></div><div><strong>No deadlines in the next 48 hours</strong><p class="mb-0 small text-muted">You're clear for now. Keep your calendar up to date.</p></div></div><a href="{{ url_for('deadlines.index') }}" class="btn btn-sm btn-outline-primary">Open calendar</a></section>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="metric-card"><div class="metric-icon purple"><i class="bi bi-journal-bookmark"></i></div><div class="metric-number">{{ courses|length }}</div><div class="metric-label">Active courses</div></div></div>
+  <div class="col-6 col-xl-3"><div class="metric-card"><div class="metric-icon orange"><i class="bi bi-calendar2-check"></i></div><div class="metric-number">{{ upcoming|length }}</div><div class="metric-label">Upcoming deadlines</div></div></div>
+  <div class="col-6 col-xl-3"><div class="metric-card"><div class="metric-icon green"><i class="bi bi-list-check"></i></div><div class="metric-number">{{ pending_tasks }}</div><div class="metric-label">Tasks to complete</div></div></div>
+  <div class="col-6 col-xl-3"><div class="metric-card"><div class="metric-icon blue"><i class="bi bi-people"></i></div><div class="metric-number">{{ sessions|length }}</div><div class="metric-label">Study groups nearby</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="content-card mb-4" id="deadlines-preview">
+      <div class="section-heading"><div><span class="eyebrow">STAY AHEAD</span><h2 class="h5 fw-bold mb-0 mt-1">Upcoming deadlines</h2></div><a href="{{ url_for('deadlines.index') }}" class="text-link">Full calendar <i class="bi bi-arrow-up-right"></i></a></div>
+      {% if upcoming %}<div class="list-group list-group-flush clean-list">
+        {% for item in upcoming %}<div class="list-group-item d-flex align-items-center gap-3 px-0">
+          <div class="date-tile"><strong>{{ item.due_datetime.strftime('%d') }}</strong><small>{{ item.due_datetime.strftime('%b') }}</small></div>
+          <div class="flex-grow-1 min-width-0"><div class="fw-semibold text-truncate">{{ item.title }}</div><div class="small text-muted">{{ item.course.course_code }} · {{ item.due_datetime.strftime('%a, %I:%M %p') }}</div></div>
+          <span class="type-badge type-{{ item.deadline_type }}">{{ item.deadline_type|capitalize }}</span>
+        </div>{% endfor %}
+      </div>{% else %}<div class="empty-state py-4"><i class="bi bi-calendar-plus"></i><p class="mb-2">Nothing on your calendar yet.</p><a href="{{ url_for('deadlines.index') }}">Add your first deadline</a></div>{% endif %}
+    </section>
+
+    <section class="content-card" id="checklist">
+      <div class="section-heading"><div><span class="eyebrow">SMALL STEPS ADD UP</span><h2 class="h5 fw-bold mb-0 mt-1">Course checklist</h2></div><a href="{{ url_for('tasks.index') }}" class="text-link">View all <i class="bi bi-arrow-up-right"></i></a></div>
+      {% if courses %}<form method="post" action="{{ url_for('tasks.create') }}" class="quick-add-row mb-3"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input class="form-control" name="title" maxlength="180" placeholder="Add a task, e.g. revise linked lists" required><select class="form-select" name="course_id" required aria-label="Choose course">{% for course in courses %}<option value="{{ course.id }}">{{ course.course_code }}</option>{% endfor %}</select><button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i></button></form>{% endif %}
+      {% if task_items %}<div class="task-list">{% for task in task_items %}<div class="task-row {% if task.is_done %}task-done{% endif %}">
+        <form method="post" action="{{ url_for('tasks.toggle', task_id=task.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="task-check" type="submit" aria-label="Toggle task"><i class="bi {% if task.is_done %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i></button></form>
+        <div class="flex-grow-1"><span class="task-title">{{ task.title }}</span><small class="d-block text-muted">{{ task.course.course_code }}</small></div>
+        <form method="post" action="{{ url_for('tasks.delete', task_id=task.id) }}" data-confirm="Delete this task?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-btn text-muted" type="submit" aria-label="Delete task"><i class="bi bi-trash3"></i></button></form>
+      </div>{% endfor %}</div>{% else %}<div class="empty-state py-3"><i class="bi bi-check2-square"></i><p class="mb-0">Your checklist is ready when you are.</p></div>{% endif %}
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="content-card mb-4"><div class="section-heading"><div><span class="eyebrow">LEARN TOGETHER</span><h2 class="h5 fw-bold mb-0 mt-1">Study groups</h2></div><a href="{{ url_for('sessions.index') }}" class="text-link">Explore <i class="bi bi-arrow-up-right"></i></a></div>
+      {% if sessions %}<div class="study-list">{% for item in sessions %}<article class="study-mini-card"><div class="d-flex align-items-start justify-content-between gap-2"><span class="course-tag">{{ item.course.course_code }}</span><span class="small text-muted"><i class="bi bi-people me-1"></i>{{ item.available_slots }} seat{{ '' if item.available_slots == 1 else 's' }}</span></div><h3 class="h6 fw-bold mt-2 mb-1">{{ item.title }}</h3><p class="small text-muted mb-2">{{ item.topic|truncate(90) }}</p><div class="small text-muted"><i class="bi bi-calendar-event me-1"></i>{{ item.session_datetime.strftime('%a, %d %b · %I:%M %p') }}</div></article>{% endfor %}</div>{% else %}<div class="empty-state py-4"><i class="bi bi-people"></i><p class="mb-0">No upcoming groups in your courses.</p><a href="{{ url_for('sessions.index', scope='all') }}">Browse all groups</a></div>{% endif %}
+    </section>
+    <section class="content-card"><div class="section-heading"><div><span class="eyebrow">YOUR SEMESTER</span><h2 class="h5 fw-bold mb-0 mt-1">Active courses</h2></div><a href="{{ url_for('main.profile') }}" class="text-link">Edit <i class="bi bi-pencil"></i></a></div>
+      {% if courses %}<div class="course-list">{% for course in courses %}<div class="course-list-item"><div class="course-dot">{{ loop.index }}</div><div><strong>{{ course.course_code }}</strong><small>{{ course.course_title }}</small></div></div>{% endfor %}</div>{% else %}<div class="empty-state py-3"><i class="bi bi-journal-plus"></i><p class="mb-2">Add your courses to personalize CampusFlow.</p><a href="{{ url_for('main.profile') }}">Select courses</a></div>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="auth-card-wrap">
+  <div class="auth-brand mb-4"><div class="brand-mark brand-mark-lg"><i class="bi bi-grid-1x2-fill"></i></div><div><h1 class="h3 mb-0 fw-bold">CampusFlow</h1><p class="text-muted mb-0">Your university life, in sync.</p></div></div>
+  <section class="card auth-card border-0 shadow-lg">
+    <div class="card-body p-4 p-md-5">
+      <div class="mb-4"><span class="eyebrow">WELCOME BACK</span><h2 class="h3 fw-bold mt-2">Sign in to your account</h2><p class="text-muted mb-0">Pick up where your learning left off.</p></div>
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3"><label class="form-label" for="email">University email</label><input class="form-control form-control-lg" id="email" type="email" name="email" placeholder="you@university.edu" value="{{ request.form.get('email', '') }}" required autocomplete="email"></div>
+        <div class="mb-3"><label class="form-label" for="password">Password</label><input class="form-control form-control-lg" id="password" type="password" name="password" placeholder="Enter your password" required autocomplete="current-password"></div>
+        <button class="btn btn-primary btn-lg w-100 mt-2" type="submit">Sign in <i class="bi bi-arrow-right ms-1"></i></button>
+      </form>
+      <p class="text-center text-muted mt-4 mb-0">New to CampusFlow? <a href="{{ url_for('auth.register') }}" class="fw-semibold">Create an account</a></p>
+    </div>
+  </section>
+  <p class="auth-footnote text-center text-muted mt-4">A little more organized. A lot more focused.</p>
+</div>
+{% endblock %}

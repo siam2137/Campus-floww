@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+instance/*.db
+instance/flask_session/
+.pytest_cache/
+.DS_Store

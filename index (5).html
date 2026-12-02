@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Deadlines{% endblock %}
+{% block content %}
+<div class="page-heading d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4"><div><span class="eyebrow">PLAN WITH CONFIDENCE</span><h1 class="display-title mt-1">Deadline calendar</h1><p class="text-muted mb-0">Keep exams, assignments and projects in view.</p></div><a class="btn btn-primary" href="#add-deadline"><i class="bi bi-plus-lg me-1"></i> Add deadline</a></div>
+<div class="row g-4">
+  <div class="col-xl-8"><section class="content-card calendar-card">
+    <div class="calendar-toolbar"><div><span class="eyebrow">MONTHLY VIEW</span><h2 class="h4 fw-bold mb-0 mt-1">{{ month.strftime('%B %Y') }}</h2></div><div class="d-flex gap-2"><a class="btn btn-sm btn-light border" href="{{ url_for('deadlines.index', month=prev_month.strftime('%Y-%m')) }}" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a><a class="btn btn-sm btn-light border" href="{{ url_for('deadlines.index') }}">Today</a><a class="btn btn-sm btn-light border" href="{{ url_for('deadlines.index', month=next_month.strftime('%Y-%m')) }}" aria-label="Next month"><i class="bi bi-chevron-right"></i></a></div></div>
+    <div class="calendar-grid calendar-weekdays">{% for day_name in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<div>{{ day_name }}</div>{% endfor %}</div>
+    <div class="calendar-grid calendar-days">{% for week in weeks %}{% for day in week %}<div class="calendar-day {% if day == 0 %}calendar-day-empty{% endif %}">{% if day %}<span class="calendar-day-number {% if day == today.day and month.month == today.month and month.year == today.year %}today-number{% endif %}">{{ day }}</span>
+      {% for item in events_by_day.get(day, []) %}<a class="calendar-event event-{{ item.deadline_type }} {% if item.is_completed %}event-complete{% endif %}" href="#deadline-{{ item.id }}" title="{{ item.title }} · {{ item.due_datetime.strftime('%I:%M %p') }}"><span>{{ item.title|truncate(22) }}</span><small>{{ item.due_datetime.strftime('%I:%M %p') }}</small></a>{% endfor %}
+    {% endif %}</div>{% endfor %}{% endfor %}</div>
+    <div class="calendar-legend"><span><i class="legend-dot type-exam-dot"></i>Exam</span><span><i class="legend-dot type-assignment-dot"></i>Assignment</span><span><i class="legend-dot type-quiz-dot"></i>Quiz</span><span><i class="legend-dot type-project-dot"></i>Project</span></div>
+  </section></div>
+  <div class="col-xl-4"><section class="content-card mb-4" id="add-deadline"><div class="section-heading"><div><span class="eyebrow">DON'T MISS A THING</span><h2 class="h5 fw-bold mt-1 mb-0">Add a deadline</h2></div><i class="bi bi-calendar-plus section-icon"></i></div>
+    {% if courses %}<form method="post" action="{{ url_for('deadlines.create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label" for="d-title">Title</label><input class="form-control" id="d-title" name="title" maxlength="180" placeholder="e.g. Database assignment 2" required></div>
+      <div class="mb-3"><label class="form-label" for="d-course">Course</label><select class="form-select" id="d-course" name="course_id" required>{% for course in courses %}<option value="{{ course.id }}">{{ course.course_code }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label" for="d-type">Type</label><select class="form-select" id="d-type" name="type" required><option value="assignment">Assignment</option><option value="exam">Exam</option><option value="quiz">Quiz</option><option value="project">Project</option></select></div>
+      <div class="mb-3"><label class="form-label" for="d-due">Due date and time</label><input class="form-control" id="d-due" type="datetime-local" name="due_datetime" required></div>
+      <button class="btn btn-primary w-100" type="submit">Add to calendar <i class="bi bi-arrow-right ms-1"></i></button>
+    </form>{% else %}<div class="empty-state py-3"><i class="bi bi-journal-plus"></i><p class="mb-2">Select your courses first to add deadlines.</p><a href="{{ url_for('main.profile') }}">Manage courses</a></div>{% endif %}
+  </section>
+  <section class="content-card"><div class="section-heading"><div><span class="eyebrow">COMING UP</span><h2 class="h5 fw-bold mt-1 mb-0">Your next deadlines</h2></div></div>
+    {% if upcoming %}<div class="deadline-list">{% for item in upcoming %}<div class="deadline-row" id="deadline-{{ item.id }}"><div class="deadline-date"><strong>{{ item.due_datetime.strftime('%d') }}</strong><small>{{ item.due_datetime.strftime('%b') }}</small></div><div class="flex-grow-1 min-width-0"><div class="fw-semibold small text-truncate {% if item.is_completed %}text-decoration-line-through text-muted{% endif %}">{{ item.title }}</div><div class="small text-muted">{{ item.course.course_code }} · {{ item.due_datetime.strftime('%I:%M %p') }}</div><span class="type-badge type-{{ item.deadline_type }}">{{ item.deadline_type|capitalize }}</span></div><div class="d-flex flex-column gap-1">
+      <form method="post" action="{{ url_for('deadlines.toggle', deadline_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-btn {% if item.is_completed %}text-success{% endif %}" type="submit" title="Toggle completion"><i class="bi {% if item.is_completed %}bi-check-circle-fill{% else %}bi-circle{% endif %}"></i></button></form>
+      <form method="post" action="{{ url_for('deadlines.delete', deadline_id=item.id) }}" data-confirm="Delete this deadline?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-btn text-muted" type="submit" title="Delete"><i class="bi bi-trash3"></i></button></form>
+    </div></div>{% endfor %}</div>{% else %}<div class="empty-state py-3"><i class="bi bi-calendar-check"></i><p class="mb-0">No upcoming deadlines.</p></div>{% endif %}
+  </section></div>
+</div>
+{% endblock %}

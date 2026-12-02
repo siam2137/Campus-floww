@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Course board{% endblock %}
+{% block content %}
+<div class="page-heading d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4"><div><span class="eyebrow">SHARE WHAT YOU KNOW</span><h1 class="display-title mt-1">Course board</h1><p class="text-muted mb-0">Ask questions, exchange notes and help each other out.</p></div><a href="#create-post" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Create a post</a></div>
+<section class="content-card mb-4"><form method="get" class="row g-2 align-items-end"><div class="col-md-5"><label class="form-label small fw-semibold" for="board-q">Search posts</label><input class="form-control" id="board-q" name="q" value="{{ q }}" placeholder="Search questions or notes"></div><div class="col-md-4"><label class="form-label small fw-semibold" for="board-course">Course</label><input class="form-control text-uppercase" id="board-course" name="course_code" value="{{ course_code }}" placeholder="Course code"></div><div class="col-md-2"><label class="form-label small fw-semibold" for="board-type">Type</label><select id="board-type" name="type" class="form-select"><option value="">All posts</option><option value="question" {% if kind == 'question' %}selected{% endif %}>Questions</option><option value="note_link" {% if kind == 'note_link' %}selected{% endif %}>Notes & links</option></select></div><div class="col-md-1 d-grid"><button class="btn btn-dark" type="submit">Go</button></div></form></section>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="d-flex align-items-center justify-content-between mb-3"><h2 class="h5 fw-bold mb-0">Recent discussions</h2><span class="small text-muted">{{ posts|length }} shown</span></div>
+    {% if posts %}<div class="d-flex flex-column gap-3">{% for post in posts %}<article class="content-card post-card"><div class="d-flex justify-content-between align-items-center gap-2 mb-3"><span class="course-tag">{{ post.course.course_code }}</span><span class="post-kind {% if post.post_type == 'question' %}post-question{% else %}post-resource{% endif %}"><i class="bi {% if post.post_type == 'question' %}bi-question-circle{% else %}bi-link-45deg{% endif %} me-1"></i>{{ 'Question' if post.post_type == 'question' else 'Resource' }}</span></div>
+      <a class="post-title-link" href="{{ url_for('board.detail', post_id=post.id) }}"><h3 class="h5 fw-bold">{{ post.title }}</h3></a><p class="text-muted mb-3">{{ post.body|truncate(220) }}</p>
+      {% if post.resource_url %}<a class="resource-link mb-3" href="{{ post.resource_url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right me-1"></i>Open shared resource</a>{% endif %}
+      <div class="post-footer"><div class="small text-muted"><span class="avatar avatar-sm me-1">{{ post.author.name[:1]|upper }}</span>{{ post.author.name }} <span class="mx-1">·</span>{{ post.created_at.strftime('%d %b %Y') }}</div><a href="{{ url_for('board.detail', post_id=post.id) }}" class="small fw-semibold"><i class="bi bi-chat-left-text me-1"></i>{{ post.replies|length }} replies</a></div>
+    </article>{% endfor %}</div>{% else %}<section class="content-card empty-state empty-large"><i class="bi bi-chat-square-dots"></i><h2 class="h5 fw-bold">No posts to show</h2><p class="text-muted">Try a different filter or start a discussion for one of your courses.</p></section>{% endif %}
+  </div>
+  <div class="col-lg-5"><section class="content-card sticky-lg-top post-compose" id="create-post"><div class="section-heading"><div><span class="eyebrow">COMMUNITY KNOWLEDGE</span><h2 class="h5 fw-bold mt-1 mb-0">Create a post</h2></div><i class="bi bi-pencil-square section-icon"></i></div>
+    {% if current_user.courses %}<form method="post" action="{{ url_for('board.create') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label" for="post-course">Course</label><select class="form-select" id="post-course" name="course_id" required>{% for course in current_user.courses|sort(attribute='course_code') %}<option value="{{ course.id }}">{{ course.course_code }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label" for="post-type">Post type</label><select class="form-select" id="post-type" name="post_type"><option value="question">Ask a question</option><option value="note_link">Share notes / resource</option></select></div>
+      <div class="mb-3"><label class="form-label" for="post-title">Title</label><input class="form-control" id="post-title" name="title" maxlength="180" placeholder="What do you need help with?" required></div>
+      <div class="mb-3"><label class="form-label" for="post-body">Details</label><textarea class="form-control" id="post-body" name="body" rows="4" maxlength="10000" placeholder="Add context so classmates can help..." required></textarea></div>
+      <div class="mb-3" id="resource-url-wrap"><label class="form-label" for="resource-url">Resource URL <span class="text-muted fw-normal">(for note links)</span></label><input class="form-control" id="resource-url" name="resource_url" type="url" placeholder="https://..."></div>
+      <button class="btn btn-primary w-100" type="submit">Publish post <i class="bi bi-send ms-1"></i></button>
+    </form>{% else %}<div class="empty-state py-4"><i class="bi bi-journal-plus"></i><p class="mb-2">Select your courses to join the discussions.</p><a href="{{ url_for('main.profile') }}">Manage courses</a></div>{% endif %}
+  </section></div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+  const postType = document.getElementById('post-type');
+  const resourceWrap = document.getElementById('resource-url-wrap');
+  function updateResourceField() { if (postType && resourceWrap) { resourceWrap.hidden = postType.value !== 'note_link'; } }
+  if (postType) { postType.addEventListener('change', updateResourceField); updateResourceField(); }
+</script>{% endblock %}

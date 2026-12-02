@@ -1,0 +1,7 @@
+Flask>=3.0,<4.0
+Flask-SQLAlchemy>=3.1,<4.0
+Flask-Session>=0.8,<1.0
+PyMySQL>=1.1,<2.0
+python-dotenv>=1.0,<2.0
+cachelib>=0.13,<1.0
+gunicorn>=22,<24

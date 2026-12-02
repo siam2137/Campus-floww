@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Study groups{% endblock %}
+{% block content %}
+<div class="page-heading d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4"><div><span class="eyebrow">FIND YOUR STUDY CREW</span><h1 class="display-title mt-1">Study groups</h1><p class="text-muted mb-0">Learn with people taking the same courses.</p></div>
+  {% if courses %}<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createSessionModal"><i class="bi bi-plus-lg me-1"></i> Create a session</button>{% endif %}
+</div>
+<section class="content-card mb-4"><form method="get" class="row g-2 align-items-end">
+  <div class="col-lg-4"><label class="form-label small fw-semibold" for="search">Search sessions</label><div class="input-icon-wrap"><i class="bi bi-search"></i><input id="search" class="form-control" name="q" value="{{ q }}" placeholder="Topic, title or location"></div></div>
+  <div class="col-md-5 col-lg-3"><label class="form-label small fw-semibold" for="course_code">Course code</label><input id="course_code" class="form-control text-uppercase" name="course_code" value="{{ course_code }}" placeholder="e.g. CSE3292" list="courseCodes"><datalist id="courseCodes">{% for course in all_courses %}<option value="{{ course.course_code }}">{% endfor %}</datalist></div>
+  <div class="col-md-5 col-lg-3"><label class="form-label small fw-semibold" for="scope">Show sessions</label><select id="scope" class="form-select" name="scope"><option value="mine" {% if scope != 'all' %}selected{% endif %}>My enrolled courses</option><option value="all" {% if scope == 'all' %}selected{% endif %}>All courses</option></select></div>
+  <div class="col-md-2 col-lg-2 d-grid"><button class="btn btn-dark" type="submit">Search</button></div>
+</form></section>
+
+{% if sessions %}<div class="row g-3">{% for item in sessions %}<div class="col-xl-6"><article class="content-card h-100 session-card">
+  <div class="d-flex justify-content-between align-items-start gap-2"><span class="course-tag">{{ item.course.course_code }}</span><span class="status-open {% if item.status == 'full' %}text-danger{% endif %}"><span></span> {{ item.status|capitalize }}</span></div>
+  <h2 class="h5 fw-bold mt-3 mb-2">{{ item.title }}</h2>
+  <p class="text-muted small mb-3">{{ item.topic or 'No additional topic details.' }}</p>
+  <div class="session-meta-grid mb-3"><div><i class="bi bi-calendar-event"></i><span>{{ item.session_datetime.strftime('%a, %d %b %Y') }}<small>{{ item.session_datetime.strftime('%I:%M %p') }}</small></span></div><div><i class="bi bi-geo-alt"></i><span>{{ item.location }}</span></div><div><i class="bi bi-person"></i><span>Hosted by {{ item.creator.name }}</span></div><div><i class="bi bi-people"></i><span>{{ item.available_slots }} of {{ item.max_members - 1 }} seats left<small>Creator included in total limit</small></span></div></div>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top">
+    {% if item.creator_id == current_user.id %}<span class="small text-muted"><i class="bi bi-star-fill text-warning me-1"></i>You created this session</span>
+    {% elif my_requests.get(item.id) == 'pending' %}<span class="request-state pending"><i class="bi bi-clock me-1"></i>Request pending</span>
+    {% elif my_requests.get(item.id) == 'accepted' %}<span class="request-state accepted"><i class="bi bi-check-circle me-1"></i>You're in!</span>
+    {% elif my_requests.get(item.id) == 'declined' %}<span class="request-state declined"><i class="bi bi-x-circle me-1"></i>Previously declined</span>
+    {% else %}<form method="post" action="{{ url_for('sessions.join', session_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-primary" type="submit" {% if item.available_slots == 0 %}disabled{% endif %}>Request to join <i class="bi bi-arrow-right ms-1"></i></button></form>{% endif %}
+  </div>
+  {% if item.creator_id == current_user.id and item.requests %}<div class="request-manager mt-3"><div class="small fw-bold mb-2">Join requests</div>{% for join_request in item.requests|sort(attribute='created_at', reverse=true) %}<div class="request-row"><div><strong>{{ join_request.requester.name }}</strong><small>{{ join_request.requester.email }} · {{ join_request.status|capitalize }}</small></div>{% if join_request.status == 'pending' %}<div class="d-flex gap-1">
+    <form method="post" action="{{ url_for('sessions.decide_request', session_id=item.id, request_id=join_request.id, decision='accept') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success" type="submit" title="Accept"><i class="bi bi-check-lg"></i></button></form>
+    <form method="post" action="{{ url_for('sessions.decide_request', session_id=item.id, request_id=join_request.id, decision='decline') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger" type="submit" title="Decline"><i class="bi bi-x-lg"></i></button></form>
+  </div>{% endif %}</div>{% endfor %}</div>{% endif %}
+</article></div>{% endfor %}</div>
+{% else %}<section class="content-card empty-state empty-large"><i class="bi bi-people"></i><h2 class="h5 fw-bold">No study sessions found</h2><p class="text-muted">Try another search or create a session for your classmates.</p>{% if courses %}<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createSessionModal">Create a session</button>{% else %}<a class="btn btn-primary" href="{{ url_for('main.profile') }}">Select your courses</a>{% endif %}</section>{% endif %}
+
+{% if courses %}<div class="modal fade" id="createSessionModal" tabindex="-1" aria-labelledby="createSessionLabel" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content modal-clean"><form method="post" action="{{ url_for('sessions.create') }}">
+  <div class="modal-header border-0 pb-0"><div><span class="eyebrow">BRING PEOPLE TOGETHER</span><h2 class="modal-title h4 fw-bold mt-1" id="createSessionLabel">Create a study session</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3"><label class="form-label" for="s-title">Session title</label><input id="s-title" class="form-control" name="title" maxlength="160" placeholder="e.g. DSA problem-solving meetup" required></div>
+    <div class="mb-3"><label class="form-label" for="s-course">Course</label><select id="s-course" class="form-select" name="course_id" required>{% for course in courses %}<option value="{{ course.id }}">{{ course.label }}</option>{% endfor %}</select></div>
+    <div class="mb-3"><label class="form-label" for="s-topic">Topic / plan</label><textarea id="s-topic" class="form-control" name="topic" rows="2" maxlength="4000" placeholder="What will the group work on?"></textarea></div>
+    <div class="row g-3"><div class="col-md-7"><label class="form-label" for="s-date">Date and time</label><input id="s-date" class="form-control" type="datetime-local" name="session_datetime" required></div><div class="col-md-5"><label class="form-label" for="s-limit">Total members</label><input id="s-limit" class="form-control" type="number" name="max_members" min="2" max="50" value="4" required><div class="form-text">Including you.</div></div></div>
+    <div class="mt-3"><label class="form-label" for="s-location">Location</label><input id="s-location" class="form-control" name="location" maxlength="180" placeholder="Library, lab, online meeting link..."></div>
+  </div><div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Publish session</button></div>
+</form></div></div></div>{% endif %}
+{% endblock %}
