@@ -5,3 +5,4 @@ PyMySQL>=1.1,<2.0
 python-dotenv>=1.0,<2.0
 cachelib>=0.13,<1.0
 gunicorn>=22,<24
+cryptography>=42
