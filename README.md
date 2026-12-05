@@ -282,6 +282,6 @@ flask --app run.py seed-demo
 
 Render can host the Flask web service too. Connect the same GitHub repository as a **Web Service**, use `pip install -r requirements.txt` as the build command and `python start.py` as the start command. You still need a separately hosted MySQL database and must set `DATABASE_URL`, `SECRET_KEY`, `APP_TIMEZONE`, and `COOKIE_SECURE` in Render's environment settings. Free Render web services sleep when inactive, so the first visit after idle may be slow.
 
-### Vercel note
+### Vercel note.
 
 Vercel supports Flask, but this project is not Vercel-ready without additional changes: its current filesystem-backed session store is not suitable for stateless/serverless instances, and its CSS/JavaScript are under Flask's `static/` folder whereas Vercel expects static assets in `public/`. Prefer Railway or Render for this existing server-rendered Flask application.
