@@ -4,3 +4,16 @@
 @media(max-width:991px){.navbar-nav{padding-top:10px}.user-menu{padding:10px 0}.app-container{width:min(100% - 28px,1180px)}.post-compose{position:static!important}}
 @media(max-width:767px){.app-container{width:calc(100% - 26px)}.content-card{padding:17px}.metric-card{padding:14px}.metric-number{font-size:24px}.calendar-card{padding:13px}.calendar-day{min-height:82px;padding:5px 3px}.calendar-event{font-size:8px;padding:3px}.calendar-event small{display:none}.calendar-weekdays>div{font-size:9px}.calendar-legend{gap:10px}.session-meta-grid{grid-template-columns:1fr}.course-picker{grid-template-columns:1fr}.alert-reminder{padding:16px}.reminder-pill{font-size:10px}.display-title{font-size:1.9rem}}
 @media(max-width:420px){.calendar-day{min-height:68px}.calendar-event span{max-width:100%;}.calendar-event{margin:2px 0}.calendar-day-number{width:19px;height:19px;font-size:10px}.metric-label{font-size:10px}.metric-number{font-size:22px}.quick-add-row{flex-wrap:wrap}.quick-add-row .form-control{flex:1 1 100%}.quick-add-row .form-select{flex:1;width:auto}}
+/* My courses page */
+.semester-group+.semester-group{margin-top:20px}
+.semester-title{display:flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6258c5;margin:0 0 8px}
+.my-course-row,.browse-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border:1px solid #ececf3;border-radius:12px;padding:12px;margin-bottom:8px}
+.my-course-main{min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.my-course-main strong{font-size:13px}.my-course-main span{font-size:13px}.my-course-main small{font-size:11px}
+.my-course-actions{display:flex;align-items:flex-start;gap:6px;flex-shrink:0}
+.teacher-edit{position:relative}.teacher-edit summary{list-style:none;cursor:pointer}.teacher-edit summary::-webkit-details-marker{display:none}
+.teacher-edit form{position:absolute;right:0;top:calc(100% + 6px);z-index:5;width:250px;background:#fff;border:1px solid #ececf3;border-radius:10px;padding:8px;box-shadow:0 10px 28px rgba(40,30,100,.14)}
+.semester-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:#f0efff;color:#6258c5;margin-left:8px}
+.browse-row form{flex-shrink:0;width:290px}
+@media(max-width:767px){.browse-row{flex-direction:column}.browse-row form{width:100%}}
+.browse-filter select{min-width:180px}

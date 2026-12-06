@@ -23,6 +23,7 @@
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav ms-lg-4 me-auto mb-2 mb-lg-0">
           <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}"><i class="bi bi-house-door me-1"></i>Overview</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.blueprint == 'courses' %}active{% endif %}" href="{{ url_for('courses.index') }}"><i class="bi bi-journal-bookmark me-1"></i>My courses</a></li>
           <li class="nav-item"><a class="nav-link {% if request.blueprint == 'sessions' %}active{% endif %}" href="{{ url_for('sessions.index') }}"><i class="bi bi-people me-1"></i>Study groups</a></li>
           <li class="nav-item"><a class="nav-link {% if request.blueprint == 'deadlines' %}active{% endif %}" href="{{ url_for('deadlines.index') }}"><i class="bi bi-calendar3 me-1"></i>Deadlines</a></li>
           <li class="nav-item"><a class="nav-link {% if request.blueprint == 'board' %}active{% endif %}" href="{{ url_for('board.index') }}"><i class="bi bi-chat-square-text me-1"></i>Course board</a></li>

@@ -39,6 +39,7 @@ CREATE TABLE courses (
 CREATE TABLE user_courses (
   user_id INT NOT NULL,
   course_id INT NOT NULL,
+  teacher_name VARCHAR(120) NULL,
   PRIMARY KEY (user_id, course_id),
   CONSTRAINT fk_user_courses_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_user_courses_course FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE

@@ -21,6 +21,7 @@ def create_app(config_object=Config):
     from .deadlines import bp as deadlines_bp
     from .board import bp as board_bp
     from .tasks import bp as tasks_bp
+    from .courses import bp as courses_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
@@ -28,6 +29,7 @@ def create_app(config_object=Config):
     app.register_blueprint(deadlines_bp)
     app.register_blueprint(board_bp)
     app.register_blueprint(tasks_bp)
+    app.register_blueprint(courses_bp)
 
     @app.before_request
     def before_request():
@@ -57,16 +59,20 @@ def create_app(config_object=Config):
     @app.cli.command("init-db")
     def init_db_command():
         """Create the database tables."""
+        from .schema import upgrade_schema
         with app.app_context():
             db.create_all()
+            upgrade_schema()
         print("CampusFlow database tables created.")
 
     @app.cli.command("seed-demo")
     def seed_demo_command():
         """Insert the sample courses, accounts and example content."""
         from .seed import seed_demo
+        from .schema import upgrade_schema
         with app.app_context():
             db.create_all()
+            upgrade_schema()
             seed_demo()
         print("CampusFlow demo data is ready.")
 

@@ -8,6 +8,9 @@ user_courses = db.Table(
     "user_courses",
     db.Column("user_id", db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
     db.Column("course_id", db.Integer, db.ForeignKey("courses.id", ondelete="CASCADE"), primary_key=True),
+    # Each student records the teacher of their own section, because the same
+    # course code can be taught by different teachers (open-credit system).
+    db.Column("teacher_name", db.String(120), nullable=True),
 )
 
 

@@ -7,11 +7,11 @@ from .timeutils import local_now
 
 def seed_demo():
     course_data = [
-        ("CSE3292", "Software Engineering", "3rd Year"),
-        ("CSE2101", "Data Structures and Algorithms", "2nd Year"),
-        ("MAT1205", "Linear Algebra", "1st Year"),
-        ("CSE2203", "Database Management Systems", "2nd Year"),
-        ("ENG1101", "English Communication", "1st Year"),
+        ("CSE3292", "Software Engineering", "3rd Semester"),
+        ("CSE2101", "Data Structures and Algorithms", "2nd Semester"),
+        ("MAT1205", "Linear Algebra", "1st Semester"),
+        ("CSE2203", "Database Management Systems", "2nd Semester"),
+        ("ENG1101", "English Communication", "1st Semester"),
     ]
     courses = {}
     for code, title, semester in course_data:

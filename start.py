@@ -25,6 +25,11 @@ def prepare_database() -> None:
         try:
             with app.app_context():
                 db.create_all()
+                from app.schema import upgrade_schema
+                try:
+                    upgrade_schema()
+                except Exception as upgrade_error:  # keep the rest of the site running
+                    print(f"WARNING: database upgrade step failed: {upgrade_error}", flush=True)
                 if os.environ.get("SEED_DEMO", "").lower() == "true":
                     from app.seed import seed_demo
                     seed_demo()

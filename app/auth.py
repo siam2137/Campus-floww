@@ -46,6 +46,9 @@ def register():
             session.clear()
             session["user_id"] = user.id
             flash("Your CampusFlow account is ready. Welcome!", "success")
+            if not user.courses:
+                flash("Add your courses to get started.", "info")
+                return redirect(url_for("courses.index"))
             return redirect(url_for("main.dashboard"))
         for error in errors:
             flash(error, "danger")

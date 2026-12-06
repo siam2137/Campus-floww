@@ -2,7 +2,7 @@ from datetime import timedelta
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
 from sqlalchemy import select
 from .extensions import db
-from .models import Course, CourseTask, Deadline, StudySession
+from .models import CourseTask, Deadline, StudySession
 from .security import login_required
 from .timeutils import local_now
 
@@ -59,23 +59,18 @@ def dashboard():
 @bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
-    all_courses = db.session.scalars(select(Course).order_by(Course.course_code)).all()
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         department = request.form.get("department", "").strip()
         semester = request.form.get("semester", "").strip()
-        course_ids = request.form.getlist("course_ids", type=int)
         if not name or len(name) > 100:
             flash("Please enter a valid name.", "danger")
         else:
             g.current_user.name = name
             g.current_user.department = department[:100]
             g.current_user.semester = semester[:40]
-            g.current_user.courses = db.session.scalars(
-                select(Course).where(Course.id.in_(set(course_ids)))
-            ).all() if course_ids else []
             db.session.commit()
-            flash("Your profile and active courses have been updated.", "success")
+            flash("Your profile has been updated.", "success")
             return redirect(url_for("main.profile"))
-    selected_ids = {course.id for course in g.current_user.courses}
-    return render_template("profile/index.html", courses=all_courses, selected_ids=selected_ids)
+    my_courses = sorted(g.current_user.courses, key=lambda item: item.course_code)
+    return render_template("profile/index.html", my_courses=my_courses)

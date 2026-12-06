@@ -20,10 +20,12 @@ campusflow_python/
 │   ├── auth.py                 # Register, login, logout
 │   ├── board.py                # Course posts, resources and replies
 │   ├── config.py               # Environment-based configuration
+│   ├── courses.py              # My courses: add by semester (open credit), teacher per student
 │   ├── deadlines.py            # Deadline CRUD and monthly calendar
 │   ├── extensions.py           # SQLAlchemy and Flask-Session
 │   ├── main.py                 # Dashboard and student profile
 │   ├── models.py               # Normalized SQLAlchemy models
+│   ├── schema.py               # Safe upgrades for databases from earlier versions
 │   ├── security.py             # Login guard and CSRF helpers
 │   ├── seed.py                 # Demo content for local setup
 │   ├── sessions.py             # Study sessions and join approvals
@@ -35,6 +37,7 @@ campusflow_python/
 │   └── templates/
 │       ├── auth/
 │       ├── board/
+│       ├── courses/
 │       ├── deadlines/
 │       ├── errors/
 │       ├── profile/
@@ -163,7 +166,8 @@ Use Nadia or Arif to inspect sessions they created and the creator-only request 
 |---|---|---|
 | Dashboard | `/` or `/dashboard` | Active courses, 48-hour reminders, upcoming deadlines, study groups and task summary |
 | Register / login | `/register`, `/login` | Password-hashed student accounts and session-based authentication |
-| Profile | `/profile` | Edit department/semester and select active courses |
+| My courses | `/courses/` | Add courses by semester with code, name and teacher (any semester, for open credit); browse courses other students added; edit teacher or remove |
+| Profile | `/profile` | Edit name, department and semester |
 | Study groups | `/sessions/` | Search by title/topic/location/course code, create sessions and request to join |
 | Deadlines | `/deadlines/` | Add, complete and delete events; monthly calendar with type colors |
 | Course board | `/board/` | Questions, validated resource links, course filters and replies |
@@ -185,7 +189,7 @@ The schema contains nine normalized tables:
 
 - `users`
 - `courses`
-- `user_courses` (composite primary key)
+- `user_courses` (composite primary key; `teacher_name` is stored per student, because sections differ)
 - `study_sessions`
 - `session_requests` (unique `(session_id, requester_id)`)
 - `deadlines`

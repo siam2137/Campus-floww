@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}My courses{% endblock %}
+{% block content %}
+{% set chosen = form.get('semester', default_semester) %}
+<div class="page-heading mb-4"><span class="eyebrow">OPEN CREDIT FRIENDLY</span><h1 class="display-title mt-1">My courses</h1><p class="text-muted mb-0">Add the courses you are taking, with their code and teacher. Choose any semester, not only your own.</p></div>
+<div class="row g-4">
+  <div class="col-lg-5 order-1 order-lg-2">
+    <section class="content-card">
+      <div class="section-heading"><div><span class="eyebrow">ADD A COURSE</span><h2 class="h5 fw-bold mt-1 mb-0">Course details</h2></div><i class="bi bi-plus-circle section-icon"></i></div>
+      <form method="post" action="{{ url_for('courses.add') }}" id="add-course-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label" for="course-semester">Semester</label>
+          <select class="form-select" id="course-semester" name="semester" required>
+            <option value="" disabled {% if not chosen %}selected{% endif %}>Choose a semester</option>
+            {% for item in semesters %}<option value="{{ item }}" {% if item == chosen %}selected{% endif %}>{{ item }}</option>{% endfor %}
+          </select>
+          <div class="form-text">Taking a course from another semester? Just pick that semester.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="course-code">Course code</label>
+          <input class="form-control" id="course-code" name="course_code" maxlength="30" list="known-codes" placeholder="e.g. CSE3292" value="{{ form.get('course_code', '') }}" autocomplete="off" required>
+          <div class="form-text" id="code-hint"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="course-title">Course name</label>
+          <input class="form-control" id="course-title" name="course_title" maxlength="180" placeholder="e.g. Software Engineering" value="{{ form.get('course_title', '') }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="course-teacher">Teacher name <span class="text-muted fw-normal">(optional)</span></label>
+          <input class="form-control" id="course-teacher" name="teacher_name" maxlength="120" placeholder="e.g. Dr. Rahman" value="{{ form.get('teacher_name', '') }}">
+          <div class="form-text">The teacher is saved only for you, so friends in other sections can have a different one.</div>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Add course <i class="bi bi-plus-lg ms-1"></i></button>
+        <datalist id="known-codes">{% for code, info in known.items() %}<option value="{{ code }}">{{ info.title }}</option>{% endfor %}</datalist>
+      </form>
+    </section>
+  </div>
+  <div class="col-lg-7 order-2 order-lg-1">
+    <section class="content-card">
+      <div class="section-heading"><div><span class="eyebrow">YOUR LIST</span><h2 class="h5 fw-bold mt-1 mb-0">Courses I am taking</h2></div><span class="small text-muted">{{ total }} course{{ '' if total == 1 else 's' }}</span></div>
+      {% if groups %}
+        {% for group in groups %}
+        <div class="semester-group">
+          <h3 class="semester-title">{{ group.label }}{% if group.label|lower == my_semester %}<span class="profile-badge ms-2">Your semester</span>{% endif %}</h3>
+          {% for course, teacher in group.rows %}
+          <div class="my-course-row">
+            <div class="my-course-main">
+              <strong>{{ course.course_code }}</strong>
+              <span>{{ course.course_title }}</span>
+              <small class="text-muted"><i class="bi bi-person-workspace me-1"></i>{{ teacher or 'No teacher added' }}</small>
+            </div>
+            <div class="my-course-actions">
+              <details class="teacher-edit">
+                <summary class="btn btn-sm btn-light border">Teacher</summary>
+                <form method="post" action="{{ url_for('courses.set_teacher', course_id=course.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <div class="input-group input-group-sm">
+                    <input class="form-control" name="teacher_name" maxlength="120" value="{{ teacher or '' }}" placeholder="Teacher name" aria-label="Teacher name for {{ course.course_code }}">
+                    <button class="btn btn-primary" type="submit">Save</button>
+                  </div>
+                </form>
+              </details>
+              <form method="post" action="{{ url_for('courses.remove', course_id=course.id) }}" data-confirm="Remove {{ course.course_code }} from your courses?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-light border text-danger" type="submit" aria-label="Remove {{ course.course_code }}"><i class="bi bi-x-lg"></i></button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state py-4"><i class="bi bi-journal-plus"></i><p class="mb-0">No courses yet. Add your first one with the form.</p></div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<section class="content-card mt-4">
+  <div class="section-heading flex-wrap">
+    <div><span class="eyebrow">OPEN CREDIT</span><h2 class="h5 fw-bold mt-1 mb-0">Courses other students added</h2><p class="text-muted small mb-0">Already on CampusFlow? Add it in one click, from any semester.</p></div>
+    <form method="get" class="d-flex gap-2 browse-filter">
+      <select class="form-select form-select-sm" name="semester" aria-label="Filter by semester">
+        <option value="">All semesters</option>
+        {% for label in browse_labels %}<option value="{{ label }}" {% if label == selected_semester %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-sm btn-light border" type="submit">Show</button>
+    </form>
+  </div>
+  {% if browse %}
+    {% for course in browse %}
+    <div class="browse-row">
+      <div class="my-course-main">
+        <span><strong>{{ course.course_code }}</strong><span class="semester-pill">{{ course.semester_label or 'Other' }}</span></span>
+        <span>{{ course.course_title }}</span>
+      </div>
+      <form method="post" action="{{ url_for('courses.join', course_id=course.id) }}" class="d-flex gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="return_to" value="{{ request.full_path.rstrip('?') }}">
+        <input class="form-control form-control-sm" name="teacher_name" maxlength="120" placeholder="Teacher (optional)" aria-label="Teacher for {{ course.course_code }}">
+        <button class="btn btn-sm btn-primary" type="submit">Add</button>
+      </form>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state py-4"><i class="bi bi-search"></i><p class="mb-0">{% if selected_semester %}No other courses in {{ selected_semester }} yet.{% else %}No other courses to show yet. Add one above and it will appear here for others.{% endif %}</p></div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var known = {{ known|tojson }};
+  var code = document.getElementById('course-code');
+  var title = document.getElementById('course-title');
+  var semester = document.getElementById('course-semester');
+  var hint = document.getElementById('code-hint');
+  if (!code || !title || !semester || !hint) return;
+  var autofilled = false;
+  function sync() {
+    var key = code.value.replace(/\s+/g, '').toUpperCase();
+    var info = Object.prototype.hasOwnProperty.call(known, key) ? known[key] : null;
+    if (info) {
+      if (!title.value || autofilled) { title.value = info.title; autofilled = true; }
+      for (var i = 0; i < semester.options.length; i++) {
+        if (semester.options[i].value === info.semester) { semester.value = info.semester; }
+      }
+      hint.textContent = 'This course already exists, so it will be added to your list.';
+    } else {
+      if (autofilled) { title.value = ''; autofilled = false; }
+      hint.textContent = '';
+    }
+  }
+  code.addEventListener('input', sync);
+  code.addEventListener('change', sync);
+  title.addEventListener('input', function () { autofilled = false; });
+})();
+</script>
+{% endblock %}

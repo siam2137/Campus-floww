@@ -19,7 +19,7 @@
       <div class="mb-3"><label class="form-label" for="post-body">Details</label><textarea class="form-control" id="post-body" name="body" rows="4" maxlength="10000" placeholder="Add context so classmates can help..." required></textarea></div>
       <div class="mb-3" id="resource-url-wrap"><label class="form-label" for="resource-url">Resource URL <span class="text-muted fw-normal">(for note links)</span></label><input class="form-control" id="resource-url" name="resource_url" type="url" placeholder="https://..."></div>
       <button class="btn btn-primary w-100" type="submit">Publish post <i class="bi bi-send ms-1"></i></button>
-    </form>{% else %}<div class="empty-state py-4"><i class="bi bi-journal-plus"></i><p class="mb-2">Select your courses to join the discussions.</p><a href="{{ url_for('main.profile') }}">Manage courses</a></div>{% endif %}
+    </form>{% else %}<div class="empty-state py-4"><i class="bi bi-journal-plus"></i><p class="mb-2">Select your courses to join the discussions.</p><a href="{{ url_for('courses.index') }}">Manage courses</a></div>{% endif %}
   </section></div>
 </div>
 {% endblock %}

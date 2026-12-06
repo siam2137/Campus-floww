@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
   <div><span class="eyebrow">YOUR CAMPUS, ORGANIZED</span><h1 class="display-title mt-1">Hey, {{ current_user.name.split()[0] }} <span class="wave">✦</span></h1><p class="text-muted mb-0">A clear view of what matters this week.</p></div>
-  <a href="{{ url_for('main.profile') }}" class="btn btn-light border"><i class="bi bi-sliders me-1"></i> Manage courses</a>
+  <a href="{{ url_for('courses.index') }}" class="btn btn-light border"><i class="bi bi-sliders me-1"></i> Manage courses</a>
 </div>
 
 {% if deadlines_48 %}
@@ -53,8 +53,8 @@
     <section class="content-card mb-4"><div class="section-heading"><div><span class="eyebrow">LEARN TOGETHER</span><h2 class="h5 fw-bold mb-0 mt-1">Study groups</h2></div><a href="{{ url_for('sessions.index') }}" class="text-link">Explore <i class="bi bi-arrow-up-right"></i></a></div>
       {% if sessions %}<div class="study-list">{% for item in sessions %}<article class="study-mini-card"><div class="d-flex align-items-start justify-content-between gap-2"><span class="course-tag">{{ item.course.course_code }}</span><span class="small text-muted"><i class="bi bi-people me-1"></i>{{ item.available_slots }} seat{{ '' if item.available_slots == 1 else 's' }}</span></div><h3 class="h6 fw-bold mt-2 mb-1">{{ item.title }}</h3><p class="small text-muted mb-2">{{ item.topic|truncate(90) }}</p><div class="small text-muted"><i class="bi bi-calendar-event me-1"></i>{{ item.session_datetime.strftime('%a, %d %b · %I:%M %p') }}</div></article>{% endfor %}</div>{% else %}<div class="empty-state py-4"><i class="bi bi-people"></i><p class="mb-0">No upcoming groups in your courses.</p><a href="{{ url_for('sessions.index', scope='all') }}">Browse all groups</a></div>{% endif %}
     </section>
-    <section class="content-card"><div class="section-heading"><div><span class="eyebrow">YOUR SEMESTER</span><h2 class="h5 fw-bold mb-0 mt-1">Active courses</h2></div><a href="{{ url_for('main.profile') }}" class="text-link">Edit <i class="bi bi-pencil"></i></a></div>
-      {% if courses %}<div class="course-list">{% for course in courses %}<div class="course-list-item"><div class="course-dot">{{ loop.index }}</div><div><strong>{{ course.course_code }}</strong><small>{{ course.course_title }}</small></div></div>{% endfor %}</div>{% else %}<div class="empty-state py-3"><i class="bi bi-journal-plus"></i><p class="mb-2">Add your courses to personalize CampusFlow.</p><a href="{{ url_for('main.profile') }}">Select courses</a></div>{% endif %}
+    <section class="content-card"><div class="section-heading"><div><span class="eyebrow">YOUR SEMESTER</span><h2 class="h5 fw-bold mb-0 mt-1">Active courses</h2></div><a href="{{ url_for('courses.index') }}" class="text-link">Edit <i class="bi bi-pencil"></i></a></div>
+      {% if courses %}<div class="course-list">{% for course in courses %}<div class="course-list-item"><div class="course-dot">{{ loop.index }}</div><div><strong>{{ course.course_code }}</strong><small>{{ course.course_title }}</small></div></div>{% endfor %}</div>{% else %}<div class="empty-state py-3"><i class="bi bi-journal-plus"></i><p class="mb-2">Add your courses to personalize CampusFlow.</p><a href="{{ url_for('courses.index') }}">Select courses</a></div>{% endif %}
     </section>
   </div>
 </div>
