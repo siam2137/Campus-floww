@@ -96,7 +96,7 @@ Start the server:
 py run.py
 ```
 
-Open **http://127.0.0.1:5000** in your browser.
+Open ** (https://campus-floww.up.railway.app/login?next=/)** in your browser.
 
 ### macOS / Linux
 
